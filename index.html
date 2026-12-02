@@ -11,10 +11,44 @@
   <body>
     <main class="app">
       <header class="page-header">
-        <p class="eyebrow">FOCUSFLOW · 階段 1</p>
+        <p class="eyebrow">FOCUSFLOW · 階段 1 + 4</p>
         <h1>待辦事項</h1>
         <p class="subtitle">把要做的事，一件一件完成。</p>
       </header>
+
+      <section class="timer-panel" aria-labelledby="timer-heading">
+        <div class="timer-heading">
+          <div>
+            <p class="timer-eyebrow">專注時間</p>
+            <h2 id="timer-heading">番茄鐘</h2>
+          </div>
+          <p class="timer-display" id="timer-display" role="timer" aria-label="剩餘時間">25:00</p>
+        </div>
+
+        <label class="target-label" for="focus-task">專注目標</label>
+        <select id="focus-task" class="focus-task-select">
+          <option value="">請選擇未完成的待辦事項</option>
+        </select>
+
+        <div class="timer-options">
+          <label class="test-mode-label" for="test-mode">
+            <input id="test-mode" type="checkbox">
+            <span>10 秒測試模式</span>
+          </label>
+          <p class="timer-duration" id="timer-duration">預設時間：25 分鐘</p>
+        </div>
+
+        <p class="timer-status" id="timer-status" role="status" aria-live="polite">
+          選擇未完成任務後即可開始專注。
+        </p>
+
+        <div class="timer-controls" aria-label="番茄鐘控制">
+          <button class="timer-button timer-button-primary" id="timer-start" type="button" disabled>開始</button>
+          <button class="timer-button" id="timer-pause" type="button" hidden>暫停</button>
+          <button class="timer-button" id="timer-resume" type="button" hidden>繼續</button>
+          <button class="timer-button timer-button-reset" id="timer-reset" type="button" disabled>重設</button>
+        </div>
+      </section>
 
       <section class="task-panel" aria-labelledby="task-heading">
         <h2 id="task-heading" class="visually-hidden">任務清單</h2>

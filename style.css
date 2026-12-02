@@ -71,6 +71,148 @@ h1 {
   box-shadow: 0 18px 50px rgba(39, 67, 51, 0.08);
 }
 
+.timer-panel {
+  margin-bottom: 18px;
+  padding: 24px 28px;
+  border: 1px solid #dfe9df;
+  border-radius: 20px;
+  background: #edf4ed;
+}
+
+.timer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.timer-eyebrow {
+  margin: 0 0 4px;
+  color: #648374;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.timer-heading h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.timer-display {
+  margin: 0;
+  color: #315d47;
+  font-size: clamp(2.2rem, 8vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.target-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.focus-task-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d5e0d6;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: #23332d;
+}
+
+.focus-task-select:focus {
+  border-color: #6a927b;
+  box-shadow: 0 0 0 3px rgba(106, 146, 123, 0.15);
+}
+
+.timer-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.test-mode-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #53665a;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.test-mode-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: #315d47;
+}
+
+.test-mode-label input:disabled {
+  cursor: not-allowed;
+}
+
+.timer-duration {
+  margin: 0;
+  color: #78857d;
+  font-size: 0.8rem;
+}
+
+.timer-status {
+  min-height: 21px;
+  margin: 13px 0 12px;
+  color: #53665a;
+  font-size: 0.85rem;
+}
+
+.timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.timer-button {
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid #cbd9ce;
+  border-radius: 8px;
+  background: #fff;
+  color: #315d47;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.timer-button:hover:not(:disabled) {
+  background: #f7faf7;
+}
+
+.timer-button-primary {
+  border-color: #315d47;
+  background: #315d47;
+  color: #fff;
+}
+
+.timer-button-primary:hover:not(:disabled) {
+  background: #244b38;
+}
+
+.timer-button-reset {
+  margin-left: auto;
+}
+
+.timer-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
 .task-form {
   display: flex;
   gap: 10px;
@@ -247,9 +389,20 @@ button:focus-visible {
     padding: 38px 14px 28px;
   }
 
+  .timer-panel {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
   .task-panel {
     padding: 20px 16px;
     border-radius: 16px;
+  }
+
+  .timer-options {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .task-form {

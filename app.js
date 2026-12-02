@@ -6,9 +6,47 @@ const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const emptyState = document.querySelector("#empty-state");
 const formMessage = document.querySelector("#form-message");
+const focusTaskSelect = document.querySelector("#focus-task");
+const testModeInput = document.querySelector("#test-mode");
+const timerDisplay = document.querySelector("#timer-display");
+const timerDuration = document.querySelector("#timer-duration");
+const timerStatus = document.querySelector("#timer-status");
+const timerStartButton = document.querySelector("#timer-start");
+const timerPauseButton = document.querySelector("#timer-pause");
+const timerResumeButton = document.querySelector("#timer-resume");
+const timerResetButton = document.querySelector("#timer-reset");
 
 let tasks = [];
 let nextTaskId = 1;
+const timerState = {
+  selectedTaskId: null,
+  focusTaskId: null,
+  status: "idle",
+  testMode: false,
+  durationMs: 25 * 60 * 1000,
+  remainingMs: 25 * 60 * 1000,
+  deadline: null,
+  intervalId: null,
+};
+
+function isTimerLocked() {
+  return timerState.status === "running" || timerState.status === "paused";
+}
+
+function isTaskLocked(taskId) {
+  return isTimerLocked() && timerState.focusTaskId === taskId;
+}
+
+function getTaskById(taskId) {
+  return tasks.find((task) => task.id === taskId) || null;
+}
+
+function formatRemainingTime(milliseconds) {
+  const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
 
 function updateSummary() {
   const unfinishedCount = tasks.filter((task) => !task.completed).length;
@@ -16,7 +54,65 @@ function updateSummary() {
   emptyState.hidden = tasks.length > 0;
 }
 
+function renderTimer() {
+  const locked = isTimerLocked();
+  const unfinishedTasks = tasks.filter((task) => !task.completed);
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = unfinishedTasks.length
+    ? "請選擇未完成的待辦事項"
+    : "沒有未完成的待辦事項";
+  focusTaskSelect.replaceChildren(placeholder);
+
+  unfinishedTasks.forEach((task) => {
+    const option = document.createElement("option");
+    option.value = String(task.id);
+    option.textContent = task.text;
+    focusTaskSelect.append(option);
+  });
+
+  focusTaskSelect.value = timerState.selectedTaskId === null
+    ? ""
+    : String(timerState.selectedTaskId);
+  focusTaskSelect.disabled = locked;
+  testModeInput.checked = timerState.testMode;
+  testModeInput.disabled = locked;
+  timerDuration.textContent = timerState.testMode
+    ? "測試時間：10 秒"
+    : "預設時間：25 分鐘";
+  timerDisplay.textContent = formatRemainingTime(timerState.remainingMs);
+
+  if (timerState.status === "running") {
+    const task = getTaskById(timerState.focusTaskId);
+    timerStatus.textContent = `專注中：${task ? task.text : ""}。任務與模式已鎖定。`;
+  } else if (timerState.status === "paused") {
+    const task = getTaskById(timerState.focusTaskId);
+    timerStatus.textContent = `已暫停：${task ? task.text : ""}。任務與模式仍已鎖定。`;
+  } else if (timerState.status === "completed") {
+    timerStatus.textContent = "專注完成！本次計時已結束。";
+  } else if (unfinishedTasks.length === 0) {
+    timerStatus.textContent = "請先新增未完成任務，才能開始專注。";
+  } else {
+    timerStatus.textContent = "選擇未完成任務後即可開始專注。";
+  }
+
+  timerStartButton.hidden = timerState.status !== "idle";
+  timerStartButton.disabled = timerState.status !== "idle"
+    || !unfinishedTasks.some((task) => task.id === timerState.selectedTaskId);
+  timerPauseButton.hidden = timerState.status !== "running";
+  timerResumeButton.hidden = timerState.status !== "paused";
+  timerResetButton.disabled = timerState.status === "idle"
+    && timerState.remainingMs === timerState.durationMs;
+}
+
 function renderTasks() {
+  if (!isTimerLocked() && timerState.selectedTaskId !== null) {
+    const selectedTask = getTaskById(timerState.selectedTaskId);
+    if (!selectedTask || selectedTask.completed) {
+      timerState.selectedTaskId = null;
+    }
+  }
+
   taskList.replaceChildren();
 
   tasks.forEach((task) => {
@@ -29,7 +125,11 @@ function renderTasks() {
     toggleButton.type = "button";
     toggleButton.setAttribute("aria-label", task.completed ? "恢復未完成" : "標記為完成");
     toggleButton.setAttribute("aria-pressed", String(task.completed));
+    toggleButton.disabled = isTaskLocked(task.id);
     toggleButton.addEventListener("click", () => {
+      if (isTaskLocked(task.id)) {
+        return;
+      }
       task.completed = !task.completed;
       renderTasks();
     });
@@ -43,7 +143,11 @@ function renderTasks() {
     deleteButton.type = "button";
     deleteButton.textContent = "刪除";
     deleteButton.setAttribute("aria-label", `刪除：${task.text}`);
+    deleteButton.disabled = isTaskLocked(task.id);
     deleteButton.addEventListener("click", () => {
+      if (isTaskLocked(task.id)) {
+        return;
+      }
       tasks = tasks.filter((currentTask) => currentTask.id !== task.id);
       renderTasks();
     });
@@ -53,6 +157,86 @@ function renderTasks() {
   });
 
   updateSummary();
+  renderTimer();
+}
+
+function updateTimer() {
+  if (timerState.status !== "running" || timerState.deadline === null) {
+    return;
+  }
+
+  timerState.remainingMs = Math.max(0, timerState.deadline - Date.now());
+  timerDisplay.textContent = formatRemainingTime(timerState.remainingMs);
+
+  if (timerState.remainingMs === 0) {
+    window.clearInterval(timerState.intervalId);
+    timerState.intervalId = null;
+    timerState.deadline = null;
+    timerState.status = "completed";
+    timerState.focusTaskId = null;
+    renderTasks();
+  }
+}
+
+function startTimer() {
+  if (timerState.status !== "idle" || timerState.intervalId !== null) {
+    return;
+  }
+
+  const task = getTaskById(timerState.selectedTaskId);
+  if (!task || task.completed) {
+    return;
+  }
+
+  timerState.focusTaskId = task.id;
+  timerState.remainingMs = timerState.durationMs;
+  timerState.deadline = Date.now() + timerState.remainingMs;
+  timerState.status = "running";
+  timerState.intervalId = window.setInterval(updateTimer, 250);
+  renderTasks();
+}
+
+function pauseTimer() {
+  if (timerState.status !== "running") {
+    return;
+  }
+
+  updateTimer();
+  if (timerState.status !== "running") {
+    return;
+  }
+
+  window.clearInterval(timerState.intervalId);
+  timerState.intervalId = null;
+  timerState.remainingMs = Math.max(0, timerState.deadline - Date.now());
+  timerState.deadline = null;
+  timerState.status = "paused";
+  renderTasks();
+}
+
+function resumeTimer() {
+  if (timerState.status !== "paused") {
+    return;
+  }
+
+  timerState.deadline = Date.now() + timerState.remainingMs;
+  timerState.status = "running";
+  timerState.intervalId = window.setInterval(updateTimer, 250);
+  renderTasks();
+}
+
+function resetTimer() {
+  if (timerState.intervalId !== null) {
+    window.clearInterval(timerState.intervalId);
+  }
+
+  timerState.intervalId = null;
+  timerState.deadline = null;
+  timerState.status = "idle";
+  timerState.focusTaskId = null;
+  timerState.durationMs = timerState.testMode ? 10 * 1000 : 25 * 60 * 1000;
+  timerState.remainingMs = timerState.durationMs;
+  renderTasks();
 }
 
 taskForm.addEventListener("submit", (event) => {
@@ -72,6 +256,42 @@ taskForm.addEventListener("submit", (event) => {
   renderTasks();
   taskInput.focus();
 });
+
+focusTaskSelect.addEventListener("change", () => {
+  if (isTimerLocked()) {
+    return;
+  }
+
+  timerState.selectedTaskId = focusTaskSelect.value
+    ? Number(focusTaskSelect.value)
+    : null;
+
+  if (timerState.status === "completed") {
+    timerState.status = "idle";
+    timerState.remainingMs = timerState.durationMs;
+  }
+
+  renderTimer();
+});
+
+testModeInput.addEventListener("change", () => {
+  if (isTimerLocked()) {
+    testModeInput.checked = timerState.testMode;
+    return;
+  }
+
+  timerState.testMode = testModeInput.checked;
+  timerState.durationMs = timerState.testMode ? 10 * 1000 : 25 * 60 * 1000;
+  timerState.remainingMs = timerState.durationMs;
+  timerState.status = "idle";
+  timerState.focusTaskId = null;
+  renderTimer();
+});
+
+timerStartButton.addEventListener("click", startTimer);
+timerPauseButton.addEventListener("click", pauseTimer);
+timerResumeButton.addEventListener("click", resumeTimer);
+timerResetButton.addEventListener("click", resetTimer);
 
 taskInput.addEventListener("input", () => {
   if (taskInput.value.trim()) {
