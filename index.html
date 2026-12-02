@@ -11,10 +11,12 @@
   <body>
     <main class="app">
       <header class="page-header">
-        <p class="eyebrow">FOCUSFLOW · 階段 1 + 4</p>
+        <p class="eyebrow">FOCUSFLOW · 階段 1 + 4 + 6</p>
         <h1>待辦事項</h1>
         <p class="subtitle">把要做的事，一件一件完成。</p>
       </header>
+
+      <p class="storage-message" id="storage-message" role="alert" hidden></p>
 
       <section class="timer-panel" aria-labelledby="timer-heading">
         <div class="timer-heading">
@@ -48,6 +50,15 @@
           <button class="timer-button" id="timer-resume" type="button" hidden>繼續</button>
           <button class="timer-button timer-button-reset" id="timer-reset" type="button" disabled>重設</button>
         </div>
+      </section>
+
+      <section class="records-panel" aria-labelledby="records-heading">
+        <div class="records-heading">
+          <h2 id="records-heading">最近專注紀錄</h2>
+          <p>顯示最近 5 筆</p>
+        </div>
+        <ul class="records-list" id="focus-record-list" aria-label="最近完成的專注紀錄"></ul>
+        <p class="records-empty" id="records-empty">尚無已完成的專注紀錄。</p>
       </section>
 
       <section class="task-panel" aria-labelledby="task-heading">
